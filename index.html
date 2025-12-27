@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام جدول الامتحانات - MCH211</title>
+    <style>
+        :root {
+            --primary-gold: #DAA520;
+            --light-gold: #FFFACD;
+            --text-dark: #2c3e50;
+            --result-bg: #222;
+            --result-text: #fff;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            outline: none;
+        }
+
+        body {
+            font-family: var(--font-main);
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            /* خلفية تدرج ذهبي × أبيض مائل 45° متحركة */
+            background: linear-gradient(135deg, #ffffff 0%, #f4e4bc 25%, #DAA520 50%, #ffffff 75%, #e6cc87 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Container */
+        .container {
+            width: 90%;
+            max-width: 800px;
+            margin: 40px auto;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            padding: 30px;
+            text-align: center;
+        }
+
+        /* Header */
+        .creator-credit {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #000;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Course Info */
+        .course-info {
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border: 1px solid var(--primary-gold);
+        }
+
+        .course-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .course-details {
+            font-size: 1.1rem;
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        /* Countdown */
+        .countdown-box {
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 8px;
+            display: inline-block;
+            transition: color 0.3s;
+        }
+        
+        .status-green { color: #27ae60; }
+        .status-red { color: #c0392b; }
+        .status-neutral { color: #7f8c8d; }
+
+        /* Search Area */
+        .search-area {
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border: 2px solid var(--primary-gold);
+            border-radius: 50px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .search-input:focus {
+            box-shadow: 0 0 15px rgba(218, 165, 32, 0.4);
+            border-color: #b8860b;
+        }
+
+        /* Total Counter */
+        #total-counter {
+            margin-top: 15px;
+            font-size: 1rem;
+            color: #666;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+
+        /* Results */
+        #result-container {
+            display: none; /* Hidden initially */
+            margin-top: 30px;
+            animation: fadeSlideUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .result-box {
+            background: var(--result-bg);
+            color: var(--result-text);
+            padding: 20px;
+            border-radius: 12px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 5px;
+            font-weight: normal;
+        }
+
+        .result-value {
+            font-size: 1.2rem;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        /* Note Box */
+        .note-box {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ffeeba;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .note-content {
+            margin-top: 5px;
+            font-size: 1.1rem;
+            direction: ltr; /* For the arrows A->L3 */
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            font-size: 0.9rem;
+            color: #555;
+            background: rgba(255,255,255,0.6);
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container { width: 95%; padding: 20px; margin: 20px auto; }
+            .course-title { font-size: 1.2rem; }
+            .result-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- العنوان الثابت -->
+        <div class="creator-credit">By Mohamed Salah</div>
+
+        <!-- معلومات المادة -->
+        <div class="course-info">
+            <div class="course-title">Maternal & Newborn Health Nursing (theory)</div>
+            <div class="course-details">
+                كود المادة: <strong>MCH211</strong><br>
+                تاريخ الامتحان: <strong>2026-01-03</strong><br>
+                اليوم: <strong id="exam-day">...</strong>
+            </div>
+            <div id="countdown" class="countdown-box status-neutral">جاري الحساب...</div>
+        </div>
+
+        <!-- منطقة البحث -->
+        <div class="search-area">
+            <input type="text" id="searchInput" class="search-input" placeholder="ابحث بالاسم أو الرقم التعريفي (ID) فقط" autocomplete="off">
+            <div id="total-counter">إجمالي عدد الطلاب: 352</div>
+        </div>
+
+        <!-- منطقة النتائج -->
+        <div id="result-container">
+            <div class="result-grid">
+                <div class="result-box">
+                    <span class="result-label">الاسم</span>
+                    <span class="result-value" id="res-name">-</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">الرقم التعريفي (ID)</span>
+                    <span class="result-value" id="res-id">-</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">رقم الجلوس</span>
+                    <span class="result-value" id="res-sit">-</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">القاعة</span>
+                    <span class="result-value" id="res-hall">-</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">وقت البداية</span>
+                    <span class="result-value" id="res-start">-</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">وقت النهاية</span>
+                    <span class="result-value" id="res-end">-</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">المدة</span>
+                    <span class="result-value" id="res-duration">-</span>
+                </div>
+            </div>
+
+            <div class="note-box">
+                يرجى ملاحظة:
+                <div class="note-content">A → L3 | B → L4 | C → L2 | D → L1A | E → L1B</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Final Exams – Nursing Level 2
+    </footer>
+
+    <script>
+        // === 1. البيانات (Data extracted exactly from PDFs) ===
+        // Format: [ID, SitNr, Name, Hall, StartTime, EndTime]
+        // Note: Hall names are taken exactly as they appear in the file (e.g., L1a)
+        
+        const rawData = [
+            // File 54: L1a (03:00 PM - 04:00 PM) - 70 Students
+            [222100919, 1, "Jihad Medhat Naji Mohamad", "L1a", "03:00 PM", "04:00 PM"],
+            [222100946, 2, "Assem Mohamed Mohamed Ahmed", "L1a", "03:00 PM", "04:00 PM"],
+            [223100437, 3, "Khaled Attia Muhammad Attia Ibrahim", "L1a", "03:00 PM", "04:00 PM"],
+            [223100912, 4, "Mohamed Salah Abdo Abdo Ramadan", "L1a", "03:00 PM", "04:00 PM"],
+            [223100913, 5, "Mohamed Yasser Yasser Elsayed Mohamed", "L1a", "03:00 PM", "04:00 PM"],
+            [223100917, 6, "Sabry Ibrahim Al-Sayyid Mohamad", "L1a", "03:00 PM", "04:00 PM"],
+            [223100920, 7, "Nour Saeed Sayed Ali Salem", "L1a", "03:00 PM", "04:00 PM"],
+            [223100922, 8, "Amr Moussa Mahmoud Abdallah Bayoumi", "L1a", "03:00 PM", "04:00 PM"],
+            [223100934, 9, "Abdul Rahman Munji Al-Sayyid", "L1a", "03:00 PM", "04:00 PM"],
+            [223100942, 10, "Ahmed Abdel Nabi Mohamed Ibrahim Mohamed", "L1a", "03:00 PM", "04:00 PM"],
+            [223100947, 11, "Ahmed Gamal Abdel Dayem Abbas", "L1a", "03:00 PM", "04:00 PM"],
+            [223100952, 12, "Ahmed Mohamed Abdalla Abbas Elshikh", "L1a", "03:00 PM", "04:00 PM"],
+            [223100956, 13, "Ahmed Sherif Mohamed Eltaher Salem", "L1a", "03:00 PM", "04:00 PM"],
+            [223100958, 14, "Ahmed Waseem Salem Ali Amara", "L1a", "03:00 PM", "04:00 PM"],
+            [223100960, 15, "Ahmed Zaki Rady Abo Alala", "L1a", "03:00 PM", "04:00 PM"],
+            [223100963, 16, "Alaa Azam Azam Abdelghani Elgebaly", "L1a", "03:00 PM", "04:00 PM"],
+            [223100987, 17, "Basant Hany Ibrahim Ramadan Mohamed", "L1a", "03:00 PM", "04:00 PM"],
+            [223100994, 18, "Elsayed Abdelaziz Mohamed Abdelsatar Soliman", "L1a", "03:00 PM", "04:00 PM"],
+            [223101000, 19, "Fares Motamed Motamed Hadad Yousef", "L1a", "03:00 PM", "04:00 PM"],
+            [223101009, 20, "Hamdy Abd Elwahed Elwahed Mohamed Elateky", "L1a", "03:00 PM", "04:00 PM"],
+            [223101011, 21, "Hamza Abdhamed Hamza Ahmed Ali", "L1a", "03:00 PM", "04:00 PM"],
+            [223101025, 22, "Ibrahim Muhammad Al-Sebaei Farag", "L1a", "03:00 PM", "04:00 PM"],
+            [223101029, 23, "Islam Muhammad Mahmoud Ahmed Ghallab", "L1a", "03:00 PM", "04:00 PM"],
+            [223101032, 24, "Karim Mohamed Tolba Lotfi Ahmed", "L1a", "03:00 PM", "04:00 PM"],
+            [223101069, 25, "Mohamed Emad Emad Mohamed Yuossf", "L1a", "03:00 PM", "04:00 PM"],
+            [223101070, 26, "Mohamed Essam Ahmed Mohamed Sakr", "L1a", "03:00 PM", "04:00 PM"],
+            [223101073, 27, "Mohamed Hisham Abozid Rezk Abozid", "L1a", "03:00 PM", "04:00 PM"],
+            [223101075, 28, "Mohamed Mahrous Morgan Mohamed Morgan", "L1a", "03:00 PM", "04:00 PM"],
+            [223101079, 29, "Mohamed Ragab Tahsein Abdelgawad Hozyifa", "L1a", "03:00 PM", "04:00 PM"],
+            [223101080, 30, "Mohamed Saeed Mohamed Attia Issa", "L1a", "03:00 PM", "04:00 PM"],
+            [223101088, 31, "Mostafa Mohamed Mohamed Mostafa Asfour", "L1a", "03:00 PM", "04:00 PM"],
+            [223101090, 32, "Muhammad Sabry Sayyid Hassan Ghallab", "L1a", "03:00 PM", "04:00 PM"],
+            [223101093, 33, "Mustafa Ashraf Mustafa Al-Zayat", "L1a", "03:00 PM", "04:00 PM"],
+            [223101112, 34, "Rania Ahmed Ahmed Mohamed Shukr", "L1a", "03:00 PM", "04:00 PM"],
+            [223101119, 35, "Rowan Ibrahim Khairy Atia Shaaban", "L1a", "03:00 PM", "04:00 PM"],
+            [223101121, 36, "Saad Juma Juma Saad Hafez", "L1a", "03:00 PM", "04:00 PM"],
+            [223101124, 37, "Saif Al-Islam Abdulaziz Al-Shazly", "L1a", "03:00 PM", "04:00 PM"],
+            [223101151, 38, "Taha Mamdouh Taha Soliman Elbatahgy", "L1a", "03:00 PM", "04:00 PM"],
+            [223101156, 39, "Yousef Anwar Mahmud Ahmad Elwakel", "L1a", "03:00 PM", "04:00 PM"],
+            [223101159, 40, "Oussef Ashraf Abdullah Abdul Qader", "L1a", "03:00 PM", "04:00 PM"],
+            [223101176, 41, "Amani Walid Hassan Abdel Hay", "L1a", "03:00 PM", "04:00 PM"],
+            [223101189, 42, "Abdel Hakim Hakim Al-Basyouni", "L1a", "03:00 PM", "04:00 PM"],
+            [223101439, 43, "Ward Mohamed Mohamed Gaber Elsaydalany", "L1a", "03:00 PM", "04:00 PM"],
+            [223101440, 44, "Esraa Reda Reda Abdalazeem Abdalslam", "L1a", "03:00 PM", "04:00 PM"],
+            [224101052, 45, "Beshoy Reda Isaac Wadih", "L1a", "03:00 PM", "04:00 PM"],
+            [224101053, 46, "Hesham Hany Hegazy Osman", "L1a", "03:00 PM", "04:00 PM"],
+            [224101054, 47, "Ebrahim Ahmad Ebrahim Ahmad", "L1a", "03:00 PM", "04:00 PM"],
+            [224101055, 48, "Belal Ali Mohmed Mostafa Eladly", "L1a", "03:00 PM", "04:00 PM"],
+            [224101057, 49, "Nader Elsayed Ali Gamal Eldeen", "L1a", "03:00 PM", "04:00 PM"],
+            [224101058, 50, "El Sayed Mohamed Awad Abdelmaqsoud", "L1a", "03:00 PM", "04:00 PM"],
+            [224101060, 51, "Ola Ramadan Mohamed Bekhit", "L1a", "03:00 PM", "04:00 PM"],
+            [224101061, 52, "Hajar Sobhy Ebrahem Elmesany", "L1a", "03:00 PM", "04:00 PM"],
+            [224101062, 53, "Abdulrahman Waheed Ramadan Yousef Al , Terras", "L1a", "03:00 PM", "04:00 PM"],
+            [224101063, 54, "Abdelrahman Khatab Shaban Khatab Dyab", "L1a", "03:00 PM", "04:00 PM"],
+            [224101065, 55, "Yousef Ashraf Bayuwmi El Tayar", "L1a", "03:00 PM", "04:00 PM"],
+            [224101067, 56, "Aya Ahmed Ragab Tawfiq", "L1a", "03:00 PM", "04:00 PM"],
+            [224101070, 57, "Abdullah Essam Suleiman Haraz", "L1a", "03:00 PM", "04:00 PM"],
+            [224101072, 58, "Asmaa Hassan Mohamed Elakad Mohamed Ali", "L1a", "03:00 PM", "04:00 PM"],
+            [224101076, 59, "Yasmin Talat Mokhtar El Sherpeny", "L1a", "03:00 PM", "04:00 PM"],
+            [224101077, 60, "Hager Mohamed Ragab Khames", "L1a", "03:00 PM", "04:00 PM"],
+            [224101079, 61, "Fatema Mohammed Abdel Rahman Yeusf", "L1a", "03:00 PM", "04:00 PM"],
+            [224101080, 62, "Merna Esmael Mohamed Ebrahim Elkat", "L1a", "03:00 PM", "04:00 PM"],
+            [224101081, 63, "Ganna Hassan Ahmed Ramadan", "L1a", "03:00 PM", "04:00 PM"],
+            [224101083, 64, "Omar Mohammed Al-Sayed Mohammed Abu Al-Anin", "L1a", "03:00 PM", "04:00 PM"],
+            [224101085, 65, "Omar Farahat Mohamed Khalifa", "L1a", "03:00 PM", "04:00 PM"],
+            [224101087, 66, "Waad Saleh Nser Saleh", "L1a", "03:00 PM", "04:00 PM"],
+            [224101088, 67, "Noorhan Khallaf Thabit Ali Khallaf", "L1a", "03:00 PM", "04:00 PM"],
+            [224101089, 68, "Maryam Said Abdelsabour Mohamed Elsayed", "L1a", "03:00 PM", "04:00 PM"],
+            [224101090, 69, "Fayza Mohamed Elsayed Mohamed Saad", "L1a", "03:00 PM", "04:00 PM"],
+            [224101091, 70, "Mohamed Amer Omran Farag Omran", "L1a", "03:00 PM", "04:00 PM"],
+
+            // File 55: L1b (03:00 PM - 04:00 PM) - 40 Students
+            [224101092, 71, "Mohamed Reda Osman Hamouda Osman", "L1b", "03:00 PM", "04:00 PM"],
+            [224101094, 72, "Asmaa Ahmed Saeed Ismail Ragab", "L1b", "03:00 PM", "04:00 PM"],
+            [224101095, 73, "Shahd Waled Slama Zakaria", "L1b", "03:00 PM", "04:00 PM"],
+            [224101096, 74, "Yasmine Ramadan Hassan Nasr", "L1b", "03:00 PM", "04:00 PM"],
+            [224101097, 75, "Fatma Mohamed Abdelfattah Kotb", "L1b", "03:00 PM", "04:00 PM"],
+            [224101098, 76, "Hager Mahmoud Mohamed Mahmoud Ali", "L1b", "03:00 PM", "04:00 PM"],
+            [224101099, 77, "Mohamed Emad Sabbah Nassar", "L1b", "03:00 PM", "04:00 PM"],
+            [224101100, 78, "Amera Meslhy Esmail Ali", "L1b", "03:00 PM", "04:00 PM"],
+            [224101101, 79, "Habiba Shaaban Mohamed Abd El-Halim Allam", "L1b", "03:00 PM", "04:00 PM"],
+            [224101102, 80, "Abdallah Mohamed Ramadan Mohamed Ahmed", "L1b", "03:00 PM", "04:00 PM"],
+            [224101103, 81, "Habiba Mohamed Mahmoud Mohamed Salem", "L1b", "03:00 PM", "04:00 PM"],
+            [224101104, 82, "Hanaa Wagih Abdelwahab Zaki Shiekh", "L1b", "03:00 PM", "04:00 PM"],
+            [224101106, 83, "Ahmed Shaaban Muhammad Ali Muhammad Issa", "L1b", "03:00 PM", "04:00 PM"],
+            [224101107, 84, "Muhammad Rabie Muhammad Abdel Hamid Jaber", "L1b", "03:00 PM", "04:00 PM"],
+            [224101108, 85, "Youssef Nashaat Abdullah Abdul Salam El-Saka", "L1b", "03:00 PM", "04:00 PM"],
+            [224101109, 86, "Mostafa Nasser Younis Alzeftawi", "L1b", "03:00 PM", "04:00 PM"],
+            [224101110, 87, "Fares Abdeltwab Kamal Elshshtawy", "L1b", "03:00 PM", "04:00 PM"],
+            [224101111, 88, "Ahmed Hazem Elsaid Hamed Yousef", "L1b", "03:00 PM", "04:00 PM"],
+            [224101112, 89, "Yousef Basem Abd Elkadir Elsayed Elnimr", "L1b", "03:00 PM", "04:00 PM"],
+            [224101113, 90, "Karim Mahmoud Mohamed Saad Mohamed", "L1b", "03:00 PM", "04:00 PM"],
+            [224101114, 91, "Youssif Ahmed Mohamed Fathallah Alazamy", "L1b", "03:00 PM", "04:00 PM"],
+            [224101115, 92, "Alaa Adel El Sayed Shousha", "L1b", "03:00 PM", "04:00 PM"],
+            [224101116, 93, "Mohmmed Khaled Ahmed", "L1b", "03:00 PM", "04:00 PM"],
+            [224101117, 94, "Haneen Mohammed Ali Hassan Ebrahem", "L1b", "03:00 PM", "04:00 PM"],
+            [224101119, 95, "Ahmed Mahmoud Mohamed Saad Mohamed", "L1b", "03:00 PM", "04:00 PM"],
+            [224101120, 96, "Sherif Ashraf Mohammed Elnakib", "L1b", "03:00 PM", "04:00 PM"],
+            [224101122, 97, "Musad Ibrahim Musad Nasef", "L1b", "03:00 PM", "04:00 PM"],
+            [224101124, 98, "Arwa Elsayed Mahmoud Abdel Shafy Sharaf", "L1b", "03:00 PM", "04:00 PM"],
+            [224101125, 99, "Mohamed Abd Elfattah Elshahat Zaki Abd Elmageed", "L1b", "03:00 PM", "04:00 PM"],
+            [224101126, 100, "Hagar Esam Atay Ahmed Eshiekh Ahmed", "L1b", "03:00 PM", "04:00 PM"],
+            [224101127, 101, "Mazen Mohamed Haroun Mohamed", "L1b", "03:00 PM", "04:00 PM"],
+            [224101128, 102, "Rawan Ahmed Kamal Ftouh Warda", "L1b", "03:00 PM", "04:00 PM"],
+            [224101129, 103, "Malak Mohamed Alsayed Abo Alella", "L1b", "03:00 PM", "04:00 PM"],
+            [224101130, 104, "Shahd Abu Al-Sayed Muhammad Ahmed", "L1b", "03:00 PM", "04:00 PM"],
+            [224101131, 105, "Abdelrahman Ebrahim Atiya Mohamed Aboghoneam", "L1b", "03:00 PM", "04:00 PM"],
+            [224101132, 106, "Rehab Mohamed Mostafa Elsayed Lahloba", "L1b", "03:00 PM", "04:00 PM"],
+            [224101134, 107, "Ahmed Mohamed Farid Mohamed Eid", "L1b", "03:00 PM", "04:00 PM"],
+            [224101135, 108, "Maryam Abd Elaziz Mahrous Mohamed Elfiky", "L1b", "03:00 PM", "04:00 PM"],
+            [224101136, 109, "Menna Tullah Hussien", "L1b", "03:00 PM", "04:00 PM"],
+            [224101137, 110, "Ahmed Mohamed Esmile Hassin Basla", "L1b", "03:00 PM", "04:00 PM"],
+
+            // File 56: L2 (03:00 PM - 04:00 PM) - 52 Students
+            [224101138, 111, "Muhannad Ahmed Abdel Halim Suleiman Dunia", "L2", "03:00 PM", "04:00 PM"],
+            [224101139, 112, "Ahmed Ali El-Din Ibrahim Abdel-Wahab", "L2", "03:00 PM", "04:00 PM"],
+            [224101140, 113, "Alaa Gamal Abdullah Fathi", "L2", "03:00 PM", "04:00 PM"],
+            [224101141, 114, "Alhassan Ali Hassan Ali Ibrahim", "L2", "03:00 PM", "04:00 PM"],
+            [224101142, 115, "Haidy Elsayd Mohamed Elsayd", "L2", "03:00 PM", "04:00 PM"],
+            [224101144, 116, "Eman Mohamed Elsaied Abdallah", "L2", "03:00 PM", "04:00 PM"],
+            [224101145, 117, "Muhammad Al-Sayed Abdel-Wadud", "L2", "03:00 PM", "04:00 PM"],
+            [224101147, 118, "Samaa Ahmed Mahmoud Ahmed", "L2", "03:00 PM", "04:00 PM"],
+            [224101148, 119, "Fayza Fahmy Gamal Fahmy Hanafi", "L2", "03:00 PM", "04:00 PM"],
+            [224101149, 120, "Aya Naser Saad Eldamaty", "L2", "03:00 PM", "04:00 PM"],
+            [224101150, 121, "Yasmeen Elmorshedy Mohamed Moustafa", "L2", "03:00 PM", "04:00 PM"],
+            [224101151, 122, "Mohamed Emad Ahmed Fouad", "L2", "03:00 PM", "04:00 PM"],
+            [224101153, 123, "Fatma Elsayed Mohamed Embaby Amin", "L2", "03:00 PM", "04:00 PM"],
+            [224101155, 124, "Rwan Ahmed Saad Zaki Elkafray", "L2", "03:00 PM", "04:00 PM"],
+            [224101157, 125, "Basmala Mohamed Mohamed Alsayed Khattab", "L2", "03:00 PM", "04:00 PM"],
+            [224101159, 126, "Hana Hani Ayat Baghdadi Muhammad", "L2", "03:00 PM", "04:00 PM"],
+            [224101160, 127, "Menna Ahmed Elsaeed Ahmed Eltorgey", "L2", "03:00 PM", "04:00 PM"],
+            [224101162, 128, "Rahma Emad Eldeen Brakat Abdelfataah", "L2", "03:00 PM", "04:00 PM"],
+            [224101164, 129, "Fatma Saad Mousa Mohamed", "L2", "03:00 PM", "04:00 PM"],
+            [224101166, 130, "Ahmed Hossam Abdelhamed Khalil", "L2", "03:00 PM", "04:00 PM"],
+            [224101167, 131, "Alaa Ali Abdel Aziz Abdel Aziz Sayed Al Ahl", "L2", "03:00 PM", "04:00 PM"],
+            [224101168, 132, "Esraa Ramadan Goda Hemada Abdel-Aziz", "L2", "03:00 PM", "04:00 PM"],
+            [224101169, 133, "Mahmoud Khaled Esmaeel Esmaeel Esaa", "L2", "03:00 PM", "04:00 PM"],
+            [224101170, 134, "Arwa Nasem Saleh Abdalghafar Basha Khald", "L2", "03:00 PM", "04:00 PM"],
+            [224101171, 135, "Omnia Saad Ibrahim Saad Ismail", "L2", "03:00 PM", "04:00 PM"],
+            [224101172, 136, "Ehab Ali Mohamed Ali Mousa", "L2", "03:00 PM", "04:00 PM"],
+            [224101173, 137, "Abeer Magdy Saber Mohamed", "L2", "03:00 PM", "04:00 PM"],
+            [224101174, 138, "Dina Ahmed Mahmoud Abdul Hamid Alsayed", "L2", "03:00 PM", "04:00 PM"],
+            [224101175, 139, "Ibraheem Hussen Hussen Mohamed Elmowafy", "L2", "03:00 PM", "04:00 PM"],
+            [224101176, 140, "Ziad Abdullah Kamel Mohamed Metwally", "L2", "03:00 PM", "04:00 PM"],
+            [224101177, 141, "Heba Esmaiel Abdullah Mohamed Elsayed", "L2", "03:00 PM", "04:00 PM"],
+            [224101178, 142, "Serag Reda Youns Abdo Mohamed", "L2", "03:00 PM", "04:00 PM"],
+            [224101179, 143, "Fatma Gomaa Mohamed Saleh Mobarak", "L2", "03:00 PM", "04:00 PM"],
+            [224101180, 144, "Ismail Abdulnabee Ismai Abdulnabee Meklash", "L2", "03:00 PM", "04:00 PM"],
+            [224101181, 145, "Kamel Mohamed Kamel Hassen", "L2", "03:00 PM", "04:00 PM"],
+            [224101183, 146, "Shza Badwy Mahmoud Abdelazym", "L2", "03:00 PM", "04:00 PM"],
+            [224101184, 147, "Ahmed Hamed Mousa Khader El-Shenawy", "L2", "03:00 PM", "04:00 PM"],
+            [224101185, 148, "Hasnaa Mohamed Ali Ali Alganyni", "L2", "03:00 PM", "04:00 PM"],
+            [224101187, 149, "Mohamed Hassan Shaban Shlokamy", "L2", "03:00 PM", "04:00 PM"],
+            [224101188, 150, "Mahmoud Abdo Alborai Hassa7Nien", "L2", "03:00 PM", "04:00 PM"],
+            [224101189, 151, "Basmala Hemida Sloma Hemida", "L2", "03:00 PM", "04:00 PM"],
+            [224101190, 152, "Esalam Husam Aldiyn Abdalmuneim Muhamad Muhamad Eid", "L2", "03:00 PM", "04:00 PM"],
+            [224101191, 153, "Nour Saad El Sayed Saad", "L2", "03:00 PM", "04:00 PM"],
+            [224101192, 154, "Rawan Rezq Mahmoud Ellebda", "L2", "03:00 PM", "04:00 PM"],
+            [224101193, 155, "Mohamed Mahmud Mohamed Elshenawy Abo Elesaad", "L2", "03:00 PM", "04:00 PM"],
+            [224101195, 156, "Mohamed Ahmed Mohamed Elsayed Ibrahem", "L2", "03:00 PM", "04:00 PM"],
+            [224101196, 157, "Salsabeel Tarek Ahmed Ali", "L2", "03:00 PM", "04:00 PM"],
+            [224101197, 158, "Youssef Yasser Hussein Naji Hegazy", "L2", "03:00 PM", "04:00 PM"],
+            [224101198, 159, "Esmael Mohamed Esmael Mohamed", "L2", "03:00 PM", "04:00 PM"],
+            [224101199, 160, "Esraa Ebrahim Salem Ebrahim Salem", "L2", "03:00 PM", "04:00 PM"],
+            [224101201, 161, "Abdullah Mossad Hamed Zaki Elazazy", "L2", "03:00 PM", "04:00 PM"],
+            [224101202, 162, "Mennatollah Mohamed Abdelattef Abas Mehrem", "L2", "03:00 PM", "04:00 PM"],
+
+            // File 57: L3 (03:00 PM - 04:00 PM) - 54 Students
+            [224101203, 163, "Habiba Ayman Abdo Mahmoud Alsqa", "L3", "03:00 PM", "04:00 PM"],
+            [224101204, 164, "Haneen Aly Mohamed Aly Mohamed", "L3", "03:00 PM", "04:00 PM"],
+            [224101205, 165, "Zeiad Abdalla Rabia Abdelhady Sherif", "L3", "03:00 PM", "04:00 PM"],
+            [224101206, 166, "Iyad Nasser Hamdey Ragab", "L3", "03:00 PM", "04:00 PM"],
+            [224101209, 167, "Ahmed Mohamed Ahmed Osman Mohamed", "L3", "03:00 PM", "04:00 PM"],
+            [224101211, 168, "Ahmed Nadi Abdalla Mohamed Elsayed", "L3", "03:00 PM", "04:00 PM"],
+            [224101212, 169, "Nada Othman Omar Mohamad", "L3", "03:00 PM", "04:00 PM"],
+            [224101213, 170, "Haneen Mohamed Abdelhady Mohamed Bakr", "L3", "03:00 PM", "04:00 PM"],
+            [224101214, 171, "Mariam Ali Mohamed Ahmed Ali", "L3", "03:00 PM", "04:00 PM"],
+            [224101216, 172, "Sara Khairy Mahmod Al Shshtauy", "L3", "03:00 PM", "04:00 PM"],
+            [224101217, 173, "Abrar Hatem Hussien Ebrahim Hussien", "L3", "03:00 PM", "04:00 PM"],
+            [224101218, 174, "Mahmoud Yasser Shaban Korany", "L3", "03:00 PM", "04:00 PM"],
+            [224101219, 175, "Mohamed Hany Salama Mohamed Hasan Salama", "L3", "03:00 PM", "04:00 PM"],
+            [224101220, 176, "Mostafa Rafek Ismail Ali Allam", "L3", "03:00 PM", "04:00 PM"],
+            [224101221, 177, "Malak Farag Gomaa Sakr", "L3", "03:00 PM", "04:00 PM"],
+            [224101227, 178, "Zahraa Ibrahim Al-Sayed Ibrahim", "L3", "03:00 PM", "04:00 PM"],
+            [224101230, 179, "Nada Ahmed El-Moselhy Mohamed Ahmed", "L3", "03:00 PM", "04:00 PM"],
+            [224101233, 180, "Shorouk Montaser Sabry Abdelsemea Reyad", "L3", "03:00 PM", "04:00 PM"],
+            [224101236, 181, "Yasmine Adly Shrief Soliman", "L3", "03:00 PM", "04:00 PM"],
+            [224101237, 182, "Mohamed Sameh Gad Mohamed", "L3", "03:00 PM", "04:00 PM"],
+            [224101241, 183, "Moataz Ahmed Ramadan Ibrahim Azaz", "L3", "03:00 PM", "04:00 PM"],
+            [224101243, 184, "Nada Elshenawi Hassan Kiwan", "L3", "03:00 PM", "04:00 PM"],
+            [224101244, 185, "Rania Samy Abdelfdel Hassan Soliman", "L3", "03:00 PM", "04:00 PM"],
+            [224101245, 186, "Sama Ibrahim Mohamed Abdallah Ibrahim", "L3", "03:00 PM", "04:00 PM"],
+            [224101248, 187, "Yussef Ahmed Moftah", "L3", "03:00 PM", "04:00 PM"],
+            [224101251, 188, "Rawan Ramy Mohamed Abdullah Almaghazi", "L3", "03:00 PM", "04:00 PM"],
+            [224101252, 189, "Menna Allh Mohammed Salah Ali Abo Omar", "L3", "03:00 PM", "04:00 PM"],
+            [224101253, 190, "Mai Mahmoud Ali Riad", "L3", "03:00 PM", "04:00 PM"],
+            [224101256, 191, "Mohamed Alaa Abd Elati Abo Elazm Basyouni", "L3", "03:00 PM", "04:00 PM"],
+            [224101258, 192, "Abdelrahman Mohamed Mohamed Elazab Elbaraday", "L3", "03:00 PM", "04:00 PM"],
+            [224101259, 193, "Fatma Ibrahim Mohamed Abdelghafar", "L3", "03:00 PM", "04:00 PM"],
+            [224101260, 194, "Ahmed Hany Ahmed Abdelhamed", "L3", "03:00 PM", "04:00 PM"],
+            [224101261, 195, "Abd Elbaset Ahmed Elkozamy Elsheshtawy Mohamed", "L3", "03:00 PM", "04:00 PM"],
+            [224101264, 196, "Farha Mahmoud Hamed Shrife", "L3", "03:00 PM", "04:00 PM"],
+            [224101265, 197, "Malak Mohamed Ali El Nobi", "L3", "03:00 PM", "04:00 PM"],
+            [224101267, 198, "Haneen Mahmoud Salah Mabrouk", "L3", "03:00 PM", "04:00 PM"],
+            [224101269, 199, "Eman Ayman Rezk Abdelhamid Rezk", "L3", "03:00 PM", "04:00 PM"],
+            [224101270, 200, "Hanan Mohamed Elsayed Elsayed Gaber Abo Amo", "L3", "03:00 PM", "04:00 PM"],
+            [224101271, 201, "Mohamed Elseed Esmail Ahmed Ahmed", "L3", "03:00 PM", "04:00 PM"],
+            [224101272, 202, "Mai Mohamed Farouk Ebrahim Eldeyasty", "L3", "03:00 PM", "04:00 PM"],
+            [224101273, 203, "Maryam Emad Fathy Elsayed", "L3", "03:00 PM", "04:00 PM"],
+            [224101275, 204, "Abdulrahman Juma Salem Abdulhadi", "L3", "03:00 PM", "04:00 PM"],
+            [224101276, 205, "Alaa Gomaa Mohammed Al Safi Nasr", "L3", "03:00 PM", "04:00 PM"],
+            [224101278, 206, "Mahmoud Mosaad Hamed Ahmed Salem", "L3", "03:00 PM", "04:00 PM"],
+            [224101279, 207, "Rahma Hossam Mohamed Ahmed Akool", "L3", "03:00 PM", "04:00 PM"],
+            [224101280, 208, "Basmala Mohamed Elmetwaly Abdelrazik Awad", "L3", "03:00 PM", "04:00 PM"],
+            [224101283, 209, "Abdul Rahman Musad Mahmoud Tayel", "L3", "03:00 PM", "04:00 PM"],
+            [224101284, 210, "Mena Mohammad El Said El Gammal", "L3", "03:00 PM", "04:00 PM"],
+            [224101286, 211, "Hamada Saeed Mahdi Abd Elmaboud", "L3", "03:00 PM", "04:00 PM"],
+            [224101287, 212, "Mareim Mohamed Mohamed Elgareib", "L3", "03:00 PM", "04:00 PM"],
+            [224101288, 213, "Habiba Nabil Mohamed Ibrahim Matwaly Hair", "L3", "03:00 PM", "04:00 PM"],
+            [224101289, 214, "Fatima Gamal Bassiouni Ibrahim Ismail", "L3", "03:00 PM", "04:00 PM"],
+            [224101290, 215, "Ahmed Saleh Mohammed Ali", "L3", "03:00 PM", "04:00 PM"],
+            [224101291, 216, "Malek Ahmed Ahmed Abdelkhalek Ahmed", "L3", "03:00 PM", "04:00 PM"],
+
+            // File 58: L4 (03:00 PM - 04:00 PM) - 92 Students
+            [224101292, 217, "Youssef Adel Salem Abd Maqsoud", "L4", "03:00 PM", "04:00 PM"],
+            [224101293, 218, "Aml Mahmoud Mohamed Ibrahem Rizk", "L4", "03:00 PM", "04:00 PM"],
+            [224101294, 219, "Sara Shaban Abdelaziz Abdelazim", "L4", "03:00 PM", "04:00 PM"],
+            [224101295, 220, "Menna Ibrahem Mohamed Ali Esaa", "L4", "03:00 PM", "04:00 PM"],
+            [224101296, 221, "Mahmoud Momtaz Mohamed Ahmed Ebrihem", "L4", "03:00 PM", "04:00 PM"],
+            [224101297, 222, "Ahmed Eid Elsaid Mahmoud Hessin", "L4", "03:00 PM", "04:00 PM"],
+            [224101298, 223, "Shams Hashem Saadawi Abdelghani Abdel Maqsoud", "L4", "03:00 PM", "04:00 PM"],
+            [224101299, 224, "Mohamed Mostafa Mohamed Mostafa Elfeshawy", "L4", "03:00 PM", "04:00 PM"],
+            [224101300, 225, "Ahmed Mohamed Elhosiny", "L4", "03:00 PM", "04:00 PM"],
+            [224101301, 226, "Mohamed Ali Mohamed Radwan", "L4", "03:00 PM", "04:00 PM"],
+            [224101302, 227, "Ahmed Reda Mohamed Gooda", "L4", "03:00 PM", "04:00 PM"],
+            [224101303, 228, "Islam Rajab Faraj Abdul Muttalib Nouh Edris", "L4", "03:00 PM", "04:00 PM"],
+            [224101305, 229, "Anas Mahmoud Hasan Hasen", "L4", "03:00 PM", "04:00 PM"],
+            [224101306, 230, "Ghada Rajab Radwan Ahmed Radwan", "L4", "03:00 PM", "04:00 PM"],
+            [224101309, 231, "Mohamed Ismail Ismail Ebrahim Ashour", "L4", "03:00 PM", "04:00 PM"],
+            [224101310, 232, "Ahmed Shaker Sabry Abdel Rahman Abdel Mawla", "L4", "03:00 PM", "04:00 PM"],
+            [224101311, 233, "Ahmed Ahmed Mohamed Hassan Nasr", "L4", "03:00 PM", "04:00 PM"],
+            [224101312, 234, "Moaz Mostafa Shaaban Elgamry", "L4", "03:00 PM", "04:00 PM"],
+            [224101315, 235, "Ahmed Hamed Mohamed Hamed", "L4", "03:00 PM", "04:00 PM"],
+            [224101316, 236, "Aliaa Farahat Elsaid Elsaid Elged", "L4", "03:00 PM", "04:00 PM"],
+            [224101318, 237, "Mahmoud Sobhy Abdelkhalek Abdallah", "L4", "03:00 PM", "04:00 PM"],
+            [224101319, 238, "Ahamed Shahat Abdelsalam Mohamed", "L4", "03:00 PM", "04:00 PM"],
+            [224101320, 239, "Mehraeil Azez Amen", "L4", "03:00 PM", "04:00 PM"],
+            [224101321, 240, "Habiba Maher Mohamed Elmahdy", "L4", "03:00 PM", "04:00 PM"],
+            [224101322, 241, "Malak Amr Abdelnaby Srour", "L4", "03:00 PM", "04:00 PM"],
+            [224101323, 242, "Ziad Karim Hussein Abdel Aziz Bayouda", "L4", "03:00 PM", "04:00 PM"],
+            [224101326, 243, "Motaz Mashhour Mohamed Ali Yasen", "L4", "03:00 PM", "04:00 PM"],
+            [224101328, 244, "Mohamed Alsaeed Anwer Mohamed Soudan", "L4", "03:00 PM", "04:00 PM"],
+            [224101333, 245, "Amany Mansour Said Zahran", "L4", "03:00 PM", "04:00 PM"],
+            [224101334, 246, "Hanen Mohamed Elsaid Badwy Elarga", "L4", "03:00 PM", "04:00 PM"],
+            [224101335, 247, "Alyaa Anwar Ali Ibrahim", "L4", "03:00 PM", "04:00 PM"],
+            [224101336, 248, "Yahia Mohammed Yahia Ali", "L4", "03:00 PM", "04:00 PM"],
+            [224101337, 249, "Maram Mahmoud Mahmoud Elsherbiny", "L4", "03:00 PM", "04:00 PM"],
+            [224101338, 250, "Fatma Abd El Monem Abd El Hamed Muhammed Abd El Sayed", "L4", "03:00 PM", "04:00 PM"],
+            [224101339, 251, "Eman Saeid Elsaid Ahmed Hablas", "L4", "03:00 PM", "04:00 PM"],
+            [224101340, 252, "Abd Elrhman Mohamed Salem Mohamed Salem", "L4", "03:00 PM", "04:00 PM"],
+            [224101342, 253, "Anwar Abdeldayem Hamed Abdeldayem Shaalan", "L4", "03:00 PM", "04:00 PM"],
+            [224101343, 254, "Mohamed Samir Mohamed Ebrahim Abuziad", "L4", "03:00 PM", "04:00 PM"],
+            [224101346, 255, "Yaser Mohamed El Sayed", "L4", "03:00 PM", "04:00 PM"],
+            [224101347, 256, "Ahmed Khamis Abdul Latif Abbas", "L4", "03:00 PM", "04:00 PM"],
+            [224101348, 257, "Hadeer Shiham Elsied Abofarw", "L4", "03:00 PM", "04:00 PM"],
+            [224101350, 258, "Mohamed Mahmoud Iberaim Elmasery", "L4", "03:00 PM", "04:00 PM"],
+            [224101351, 259, "Sara Gaber Abdelshafy Mostafa Elrewny", "L4", "03:00 PM", "04:00 PM"],
+            [224101353, 260, "Alaa Adel Salah Kamel", "L4", "03:00 PM", "04:00 PM"],
+            [224101354, 261, "Rahma Elsayed Mohamed Gomaa Kabeel Farag", "L4", "03:00 PM", "04:00 PM"],
+            [224101356, 262, "Abdullah Mustafa Hassan Salam", "L4", "03:00 PM", "04:00 PM"],
+            [224101358, 263, "Shimaa Khalid Mosad Ebrahim Elbahey", "L4", "03:00 PM", "04:00 PM"],
+            [224101359, 264, "Abdalla Ayman Elsaid Eldeep", "L4", "03:00 PM", "04:00 PM"],
+            [224101361, 265, "Ehab Magdy Ezzat Abbas Ghanim", "L4", "03:00 PM", "04:00 PM"],
+            [224101363, 266, "Mahmoud Mohammed Abdulaziz Shaban", "L4", "03:00 PM", "04:00 PM"],
+            [224101366, 267, "Fatma Hamdi Mohamed Ibrahem Elmezayen", "L4", "03:00 PM", "04:00 PM"],
+            [224101367, 268, "Hasan Mohamed Ali Abdella", "L4", "03:00 PM", "04:00 PM"],
+            [224101369, 269, "Heba Masoud Mahmoud Abdulrahman Abdulsalam", "L4", "03:00 PM", "04:00 PM"],
+            [224101370, 270, "Nabil Mahmoud Mohamed Mahmoud", "L4", "03:00 PM", "04:00 PM"],
+            [224101371, 271, "Rahma Sherif Yosef Mohamed", "L4", "03:00 PM", "04:00 PM"],
+            [224101372, 272, "Ibrahim Musa Abdel Sattar Ibrahim", "L4", "03:00 PM", "04:00 PM"],
+            [224101373, 273, "Saeed Abdelhamid Saeed Eid Alkady", "L4", "03:00 PM", "04:00 PM"],
+            [224101374, 274, "Yomna Elsayed Ahmed Assaf", "L4", "03:00 PM", "04:00 PM"],
+            [224101375, 275, "Abdelrhman Nasser Ali Abdelaziz", "L4", "03:00 PM", "04:00 PM"],
+            [224101376, 276, "Diab Talal Selem Suliman", "L4", "03:00 PM", "04:00 PM"],
+            [224101377, 277, "Reem Abd Alrahman", "L4", "03:00 PM", "04:00 PM"],
+            [224101382, 278, "Asmaa Adli Soliman Mostafa", "L4", "03:00 PM", "04:00 PM"],
+            [224101383, 279, "Tasneem Arafat Atiya Hassan", "L4", "03:00 PM", "04:00 PM"],
+            [224101384, 280, "Mohamed Ebrahiem Mohamed Mostafa Ali Allam", "L4", "03:00 PM", "04:00 PM"],
+            [224101385, 281, "Abd Elrahman Helal Ebrahim Abd Elghany", "L4", "03:00 PM", "04:00 PM"],
+            [224101386, 282, "Dina Mohamed Salah Ahmed", "L4", "03:00 PM", "04:00 PM"],
+            [224101387, 283, "Mohamed Wageeh Abdelmenem Ghaly", "L4", "03:00 PM", "04:00 PM"],
+            [224101389, 284, "Mohamed Shaban Kamel Abd Elhameed", "L4", "03:00 PM", "04:00 PM"],
+            [224101390, 285, "Zaynab Ashraf Mohamed Ahmed Abo Elsayed", "L4", "03:00 PM", "04:00 PM"],
+            [224101394, 286, "Taher Shaban Ibrahem Soliman", "L4", "03:00 PM", "04:00 PM"],
+            [224101395, 287, "Mahmoud Shawky Abdelmeniem Khalil Barakat", "L4", "03:00 PM", "04:00 PM"],
+            [224101397, 288, "Hussein Atiya Rajab Hussein Al-Atar", "L4", "03:00 PM", "04:00 PM"],
+            [224101398, 289, "Khaled Ahmed Shaqrani Abdelall", "L4", "03:00 PM", "04:00 PM"],
+            [224101399, 290, "Abdelnasser Ramadan Kamel Ibrahim", "L4", "03:00 PM", "04:00 PM"],
+            [224101400, 291, "Mustafa Mohamed Shawky Youssef Al Shandalaty", "L4", "03:00 PM", "04:00 PM"],
+            [224101401, 292, "Aliaa Attia Mohamed Hamad Zayed", "L4", "03:00 PM", "04:00 PM"],
+            [224101402, 293, "Mustafa Muhammad Hussein Muhammad Nasser", "L4", "03:00 PM", "04:00 PM"],
+            [224101403, 294, "Basmala Saber Mohamed Mohamady", "L4", "03:00 PM", "04:00 PM"],
+            [224101404, 295, "Mariam Mohamed Saed Sleim Hassan", "L4", "03:00 PM", "04:00 PM"],
+            [224101405, 296, "Ziad Abdelqader Mohamed Abdelqader", "L4", "03:00 PM", "04:00 PM"],
+            [224101406, 297, "Ayat Ali Kamal Eldawkhly", "L4", "03:00 PM", "04:00 PM"],
+            [224101407, 298, "Mariem Abdelghany Ahmed", "L4", "03:00 PM", "04:00 PM"],
+            [224101409, 299, "Shymaa Ayman Aboelmaged Mbark", "L4", "03:00 PM", "04:00 PM"],
+            [224101412, 300, "Ahmed Mohamed Zakaria Kamel", "L4", "03:00 PM", "04:00 PM"],
+            [224101413, 301, "Abdelrahman Tharwat Abdelrahman Mohamed", "L4", "03:00 PM", "04:00 PM"],
+            [224101415, 302, "Samar Ibrahim Alsayed Ibrahim Awad", "L4", "03:00 PM", "04:00 PM"],
+            [224101416, 303, "Maryam Ashraf Mohammed Ghanem Salem", "L4", "03:00 PM", "04:00 PM"],
+            [224101418, 304, "Abdullah Ahmed Shehata", "L4", "03:00 PM", "04:00 PM"],
+            [224101421, 305, "Mariam Hamza Abdelsalam Mansour", "L4", "03:00 PM", "04:00 PM"],
+            [224101423, 306, "Ibrahim Mohamed Ibrahim Abusalama", "L4", "03:00 PM", "04:00 PM"],
+            [224101424, 307, "Abanob Wageh Zaki Azer Awadalla", "L4", "03:00 PM", "04:00 PM"],
+            [224101425, 308, "Mohammed Reda Shawky Othman", "L4", "03:00 PM", "04:00 PM"],
+
+            // File 59: L2 (04:30 PM - 05:30 PM) - 44 Students (Note: Sit Nrs re-used but IDs are unique)
+            [224101426, 111, "Khalid Ahmed Mahmoud", "L2", "04:30 PM", "05:30 PM"],
+            [224101427, 112, "Mostafa Emad Abdelsamea Mohamed", "L2", "04:30 PM", "05:30 PM"],
+            [224101428, 113, "Gana Ahmed Elmetwilly Ebrahem", "L2", "04:30 PM", "05:30 PM"],
+            [224101429, 114, "Alaa Ebrahim Saad Mostafa Elgendy", "L2", "04:30 PM", "05:30 PM"],
+            [224101431, 115, "Ahmed Mahmoud Mohamed Atiia", "L2", "04:30 PM", "05:30 PM"],
+            [224101433, 116, "Ali Abdelsalam Ali Eldawakhly", "L2", "04:30 PM", "05:30 PM"],
+            [224101436, 117, "Mohamed Elsayed Moustafa El Sayed", "L2", "04:30 PM", "05:30 PM"],
+            [224101440, 118, "Esraa Mohamed Elsayed Abdelrazek", "L2", "04:30 PM", "05:30 PM"],
+            [224101441, 119, "Tasneem Mohamed Ibrahim Ahmed Elmzain", "L2", "04:30 PM", "05:30 PM"],
+            [224101442, 120, "Mohamed Elsaaed Mohmoud Elhamaki", "L2", "04:30 PM", "05:30 PM"],
+            [224101443, 121, "Sally Ibrahim Mohamed Zayed", "L2", "04:30 PM", "05:30 PM"],
+            [224101445, 122, "Omar Abd El-Hady El-Sayed El- Azab El- Zayaat", "L2", "04:30 PM", "05:30 PM"],
+            [224101446, 123, "Asmaa Ahmed Talal Alsayed Atia Bakr", "L2", "04:30 PM", "05:30 PM"],
+            [224101447, 124, "Abdulrahman Abdullah Shaaban Saad Abdo", "L2", "04:30 PM", "05:30 PM"],
+            [224101448, 125, "Nesma Ashraf Saiedahmed Kotb", "L2", "04:30 PM", "05:30 PM"],
+            [224101450, 126, "Ahmed Alas Mohamed Elsayed El Seady", "L2", "04:30 PM", "05:30 PM"],
+            [224101451, 127, "Mariam Hesham Elsayed Abdellateef Ibrahim", "L2", "04:30 PM", "05:30 PM"],
+            [224101452, 128, "Zeid Fayz Edres Abdelrahman Edres", "L2", "04:30 PM", "05:30 PM"],
+            [224101453, 129, "Abdelrhman Mohamed Bsiony Abdo", "L2", "04:30 PM", "05:30 PM"],
+            [224101454, 130, "Hamza Hesham Abdelaty Abdelhalem Mohamed", "L2", "04:30 PM", "05:30 PM"],
+            [224101455, 131, "Bsmala Sameer Said", "L2", "04:30 PM", "05:30 PM"],
+            [224101457, 132, "Ahmed Lhab Farid Mohamed", "L2", "04:30 PM", "05:30 PM"],
+            [224101459, 133, "Shady Mohamed Mahrous Sarhan", "L2", "04:30 PM", "05:30 PM"],
+            [224101461, 134, "Mohamed Abdul Halim Abboud Shalaby", "L2", "04:30 PM", "05:30 PM"],
+            [224101462, 135, "Ahmed Ragab Abdelrazik Elmetwaly Ragab", "L2", "04:30 PM", "05:30 PM"],
+            [224101464, 136, "Amen Ahmed Al-Sayed Dawood", "L2", "04:30 PM", "05:30 PM"],
+            [224101466, 137, "Mai Ali Helal Ali Elzek", "L2", "04:30 PM", "05:30 PM"],
+            [224101467, 138, "Ahlam Abdel Fattah Abdel Aleem Hassan Hassan", "L2", "04:30 PM", "05:30 PM"],
+            [224101468, 139, "Mostafa Reda Salah", "L2", "04:30 PM", "05:30 PM"],
+            [224101469, 140, "Mohamed Mostafa Abd Elnaby Libo", "L2", "04:30 PM", "05:30 PM"],
+            [224101470, 141, "Basma Ali Mostafa Elbatat", "L2", "04:30 PM", "05:30 PM"],
+            [224101473, 142, "Abd El Rahman Waleed Mohamed Abd El Shafy Abo Zaid Ragab", "L2", "04:30 PM", "05:30 PM"],
+            [224101474, 143, "Mina Harby Zaky Ghattas Elkhayat", "L2", "04:30 PM", "05:30 PM"],
+            [224101476, 144, "Karim Sayed Khalil Ibrahim", "L2", "04:30 PM", "05:30 PM"],
+            [224101477, 145, "Sief Haythim Sobhy Elsayed Salem", "L2", "04:30 PM", "05:30 PM"],
+            [224101478, 146, "Shimaa Elsayed Abdelluh Abdelhamid", "L2", "04:30 PM", "05:30 PM"],
+            [224101479, 147, "Nourhan Samy Shaban Abdelaziz Kasim", "L2", "04:30 PM", "05:30 PM"],
+            [224101480, 148, "Nourhan Mohamed Said", "L2", "04:30 PM", "05:30 PM"],
+            [224101482, 149, "Arwa Gamah Abd Elqader Elzayat", "L2", "04:30 PM", "05:30 PM"],
+            [224101483, 150, "Momen Mohamed Osman Metwaly Farag", "L2", "04:30 PM", "05:30 PM"],
+            [224101485, 151, "Aya Mahmoud Lotfi Mahmoud Ibrahim", "L2", "04:30 PM", "05:30 PM"],
+            [224101486, 152, "Kareem Ahmed Mohamed Abdelrahman", "L2", "04:30 PM", "05:30 PM"],
+            [224101490, 153, "Ziad Badr Saud Mutlaq Alanazi", "L2", "04:30 PM", "05:30 PM"],
+            [224101491, 154, "Ahmed Hashem Hajji Al Nakhli", "L2", "04:30 PM", "05:30 PM"]
+        ];
+
+        const totalStudents = rawData.length; // Should be 352
+
+        // === 2. Elements ===
+        const searchInput = document.getElementById('searchInput');
+        const resultContainer = document.getElementById('result-container');
+        const totalCounter = document.getElementById('total-counter');
+        const countdownEl = document.getElementById('countdown');
+        const examDayEl = document.getElementById('exam-day');
+
+        // Result elements
+        const resName = document.getElementById('res-name');
+        const resId = document.getElementById('res-id');
+        const resSit = document.getElementById('res-sit');
+        const resHall = document.getElementById('res-hall');
+        const resStart = document.getElementById('res-start');
+        const resEnd = document.getElementById('res-end');
+        const resDuration = document.getElementById('res-duration');
+
+        // === 3. Init Logic ===
+        
+        // Set Arabic Day
+        const examDate = new Date('2026-01-03');
+        const options = { weekday: 'long', calendar: 'gregory' };
+        examDayEl.textContent = new Intl.DateTimeFormat('ar-EG', options).format(examDate);
+
+        // Countdown Function
+        function updateCountdown() {
+            const now = new Date();
+            // Reset time to midnight for accurate day calculation
+            const examTarget = new Date('2026-01-03T00:00:00');
+            const diffTime = examTarget - now;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            countdownEl.className = 'countdown-box'; // Reset classes
+
+            if (diffDays < 0) {
+                countdownEl.textContent = "انتهى";
+                countdownEl.classList.add('status-neutral');
+            } else if (diffDays === 0) {
+                // Check if today is exactly the date
+                // Note: Logic based on prompt "Today = اليوم"
+                // We compare dates strictly
+                const todayStr = now.toISOString().split('T')[0];
+                const examStr = '2026-01-03';
+                if (todayStr === examStr) {
+                    countdownEl.textContent = "اليوم";
+                    countdownEl.classList.add('status-neutral');
+                } else {
+                    // Should theoretically not happen if diffDays is 0 but date doesn't match due to timezones,
+                    // but assuming standard logic.
+                    countdownEl.textContent = diffDays + " أيام";
+                }
+            } else {
+                // Before date
+                // > 3 days Green, <= 3 days Red
+                // "يوم الامتحان لا يُحسب" -> logic implies strictly > 3 days remaining
+                if (diffDays > 3) {
+                    countdownEl.textContent = "متبقي " + diffDays + " أيام";
+                    countdownEl.classList.add('status-green');
+                } else {
+                    countdownEl.textContent = "متبقي " + diffDays + " أيام";
+                    countdownEl.classList.add('status-red');
+                }
+            }
+        }
+        
+        setInterval(updateCountdown, 1000 * 60 * 60); // Update every hour
+        updateCountdown(); // Initial call
+
+        // === 4. Search Logic ===
+        searchInput.addEventListener('input', function(e) {
+            const query = e.target.value.trim().toLowerCase();
+            
+            if (query.length === 0) {
+                resultContainer.style.display = 'none';
+                totalCounter.style.display = 'block';
+                return;
+            }
+
+            // Search Logic: ID or Full Name only
+            // ID is exact match or includes
+            // Name is includes (case insensitive)
+            
+            const student = rawData.find(s => 
+                String(s[0]).includes(query) || 
+                s[2].toLowerCase().includes(query)
+            );
+
+            if (student) {
+                // Hide total counter
+                totalCounter.style.display = 'none';
+                
+                // Populate data
+                resName.textContent = student[2];
+                resId.textContent = student[0];
+                resSit.textContent = student[1];
+                resHall.textContent = student[3];
+                resStart.textContent = student[4];
+                resEnd.textContent = student[5];
+                resDuration.textContent = "60 دقيقة"; // 1 hour based on PDF times
+
+                // Show result
+                resultContainer.style.display = 'block';
+                
+                // Reset animation
+                resultContainer.style.animation = 'none';
+                resultContainer.offsetHeight; /* trigger reflow */
+                resultContainer.style.animation = 'fadeSlideUp 0.6s ease forwards';
+            } else {
+                // No result found
+                // Keep total counter hidden or show "Not found"? 
+                // Request says "disappears when result appears". Implicitly if no result, we don't show the box, 
+                // but we should probably keep the counter hidden or show nothing.
+                // Let's hide result container.
+                resultContainer.style.display = 'none';
+                totalCounter.style.display = 'none';
+            }
+        });
+
+    </script>
+</body>
+</html>
